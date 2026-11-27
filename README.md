@@ -1,8 +1,81 @@
 # KDP Launch Tracker CLI
 
-A local-first command-line tool for KDP authors tracking launch tasks, ad spend, reviews, and royalties per book. Data stays in a JSON file on your machine — no accounts, no API keys, nothing leaves your computer.
+A friendly, local-first command-line tool for KDP authors who want to keep track of
+launch tasks, ad spend, reviews, and royalties — one book at a time.
 
-Built by **Asdale Dynamics, LLC** (Dylan Asdale, registered nurse turned AI author, Indiana) as part of its open-source small-business and author tools.
+Everything lives in a single JSON file on your own computer. There are no accounts to
+create, no API keys to manage, and nothing ever leaves your machine. It's built for
+authors who want their data to stay theirs.
+
+Built by **Asdale Dynamics, LLC** (Dylan Asdale, registered nurse turned AI author,
+Indiana) as part of its open-source small-business and author tools.
+
+## Who this is for
+
+You self-publish on Amazon KDP — maybe just one book, maybe a few — and you're tired of
+juggling launch tasks, ad spend, review counts, and royalties across spreadsheets,
+notebooks, and memory. You want one place to answer, for each book:
+
+- Which launch tasks are done, and what's still left?
+- How much have I spent on ads this month?
+- How many reviews does this book have?
+- What are my royalties, and what's left after ad spend?
+
+If that sounds like you, this tool is for you. No publishing or tech background required.
+
+## Quick start
+
+Install it once:
+
+```bash
+pip install -e .
+```
+
+Add your first book:
+
+```bash
+kdp-tracker add-book "The Massive AI Manual" --author "Dylan Asdale"
+```
+
+Add launch tasks as you think of them:
+
+```bash
+kdp-tracker add-task 1 "Upload ebook file"
+kdp-tracker add-task 1 "Set paperback price"
+kdp-tracker add-task 1 "Launch Amazon Ads campaign"
+```
+
+Mark a task done when you finish it:
+
+```bash
+kdp-tracker done-task 1 1
+```
+
+Record what's happening with your book:
+
+```bash
+kdp-tracker record 1 ad-spend --amount 47.00 --note "Amazon Ads launch week"
+kdp-tracker record 1 reviews --count 12 --note "Weekly check"
+kdp-tracker record 1 royalties --amount 210.00 --note "October royalties"
+```
+
+See a summary for one book:
+
+```bash
+kdp-tracker report 1
+```
+
+See every detail, including each task and entry:
+
+```bash
+kdp-tracker show 1
+```
+
+Export everything to a CSV you can open in Excel, Google Sheets, or Numbers:
+
+```bash
+kdp-tracker export-csv kdp_report.csv
+```
 
 ## Usage
 
@@ -95,11 +168,20 @@ kdp-tracker --data-file my_books.json list-books
 | `report ID` | Show summary report (spend, royalties, profit, reviews, tasks) |
 | `export-csv PATH` | Export all books to CSV |
 
-All data is stored in `kdp_data.json` in the current folder by default, or in the path given with `--data-file`.
+All data is stored in `kdp_data.json` in the current folder by default, or in the path
+given with `--data-file`.
+
+## Local-first by design
+
+- Your data never leaves your computer — no accounts, no API keys, no network access.
+- Data is stored in plain JSON (`kdp_data.json`), so you can open it, back it up, or move
+  it whenever you like.
+- Export to CSV at any time to open your numbers in a spreadsheet.
 
 ## Running the tests
 
-The tracker includes automated tests for the math (royalty estimates, ad spend totals, review gain, task completion):
+The tracker includes automated tests for the math (royalty estimates, ad spend totals,
+review gain, task completion), storage round-trips, and the CLI itself:
 
 ```bash
 python -m pytest
@@ -129,4 +211,5 @@ Data lives in plain JSON, so you can inspect or back it up anytime:
 
 MIT License. Copyright (c) 2026 Asdale Dynamics, LLC. See [LICENSE](LICENSE).
 
-Credited to Asdale Dynamics, LLC — beginner-friendly AI education, books and guides, and practical tools for authors and small businesses. Learn more at dylanasdale.github.io.
+Credited to Asdale Dynamics, LLC — beginner-friendly AI education, books and guides, and
+practical tools for authors and small businesses. Learn more at dylanasdale.github.io.

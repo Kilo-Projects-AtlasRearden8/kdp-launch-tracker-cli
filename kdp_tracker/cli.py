@@ -19,6 +19,7 @@ from .storage import (
     find_book,
     load,
     mark_task_done,
+    parse_date,
     record_ad_spend,
     record_royalties,
     record_reviews,
@@ -26,13 +27,17 @@ from .storage import (
 )
 
 
+def _task_line(book: dict) -> str:
+    stats = task_stats(book)
+    return f"{stats['done']}/{stats['total']} done ({stats['percent']}%)"
+
+
 def _book_row(book: dict) -> str:
     profit = net_profit(book)
-    stats = task_stats(book)
     return (
         f"#{book['id']} {book['title']}"
         f"\n    author: {book['author'] or '-'}  asin: {book['asin'] or '-'}"
-        f"\n    tasks: {stats['done']}/{stats['total']} done ({stats['percent']}%)"
+        f"\n    tasks: {_task_line(book)}"
         f"\n    ad spend: ${total_ad_spend(book):.2f}  royalties: ${total_royalties(book):.2f}"
         f"\n    net profit: ${profit:.2f}  latest reviews: {book['reviews'][-1]['count'] if book['reviews'] else 0}"
     )
@@ -109,8 +114,17 @@ def _money(entry_type: str) -> callable:
 
 
 def cmd_record(args: argparse.Namespace, data: dict) -> int:
+    try:
+        date = parse_date(args.date)
+    except ValueError:
+        print(f"Invalid date '{args.date}'. Use YYYY-MM-DD.")
+        return 1
+
     if args.kind == "reviews":
-        entry = record_reviews(data, args.book_id, args.count, args.date, args.note)
+        if args.count is None:
+            print("reviews requires --count N")
+            return 1
+        entry = record_reviews(data, args.book_id, args.count, date, args.note)
         if entry is None:
             print(f"No book with id #{args.book_id}")
             return 1
@@ -120,8 +134,16 @@ def cmd_record(args: argparse.Namespace, data: dict) -> int:
         )
         return 0
 
+    if args.amount is None:
+        print(f"{args.kind} requires --amount N")
+        return 1
+
     record = _money(args.kind)
-    entry = record(data, args.book_id, args.amount, args.date, args.note)
+    try:
+        entry = record(data, args.book_id, args.amount, date, args.note)
+    except ValueError:
+        print(f"Invalid amount '{args.amount}'.")
+        return 1
     if entry is None:
         print(f"No book with id #{args.book_id}")
         return 1
@@ -140,7 +162,7 @@ def cmd_report(args: argparse.Namespace, data: dict) -> int:
     gain = review_gain(book)
     print(f"Report for #{book['id']} {book['title']}")
     print(f"  author: {book['author'] or '-'}   asin: {book['asin'] or '-'}")
-    print(f"  launch tasks: {task_stats(book)}")
+    print(f"  launch tasks: {_task_line(book)}")
     print(f"  total ad spend: ${total_ad_spend(book):.2f}")
     print(f"  total royalties: ${total_royalties(book):.2f}")
     print(f"  net profit: ${net_profit(book):.2f}")

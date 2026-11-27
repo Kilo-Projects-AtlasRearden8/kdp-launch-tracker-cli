@@ -2,7 +2,6 @@
 
 import json
 import os
-import uuid
 from datetime import datetime, timezone
 
 from .models import Book, MoneyEntry, ReviewEntry, Task
@@ -16,6 +15,17 @@ def _now_iso() -> str:
 
 def _today_iso() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+
+def parse_date(date_str: str | None) -> str:
+    """Return a normalized YYYY-MM-DD date, defaulting to today.
+
+    Raises ValueError if the provided date is not a valid calendar date.
+    """
+    if not date_str:
+        return _today_iso()
+    datetime.strptime(date_str, "%Y-%m-%d")  # validates calendar date
+    return date_str
 
 
 def empty_data() -> dict:
@@ -121,7 +131,7 @@ def record_ad_spend(
         return None
     entry = {
         "amount": round(float(amount), 2),
-        "date": date or _today_iso(),
+        "date": parse_date(date),
         "note": note.strip(),
     }
     book["ad_spend"].append(entry)
@@ -140,7 +150,7 @@ def record_reviews(
         return None
     entry = {
         "count": int(count),
-        "date": date or _today_iso(),
+        "date": parse_date(date),
         "note": note.strip(),
     }
     book["reviews"].append(entry)
@@ -159,7 +169,7 @@ def record_royalties(
         return None
     entry = {
         "amount": round(float(amount), 2),
-        "date": date or _today_iso(),
+        "date": parse_date(date),
         "note": note.strip(),
     }
     book["royalties"].append(entry)

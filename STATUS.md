@@ -11,11 +11,12 @@ Files:
 - `kdp_tracker/__init__.py` — package marker and version
 - `kdp_tracker/__main__.py` — run via `python3 -m kdp_tracker`
 - `kdp_tracker/models.py` — dataclasses for books, tasks, ad spend, reviews, royalties (JSON serialization)
-- `kdp_tracker/storage.py` — load/save the JSON data file, add books/tasks, mark tasks done, record entries
+- `kdp_tracker/storage.py` — load/save the JSON data file, add books/tasks, mark tasks done, record entries, date validation
 - `kdp_tracker/math.py` — pure math: total ad spend, total royalties, net profit, review gain, task stats, royalty estimate
 - `kdp_tracker/cli.py` — argparse CLI with add-book, list-books, show, add-task, done-task, record, report, export-csv
 - `tests/test_math.py` — 16 tests for math helpers
-- `tests/test_storage.py` — 6 tests for storage roundtrips and edge cases
+- `tests/test_storage.py` — 7 tests for storage roundtrips and edge cases
+- `tests/test_cli.py` — 3 tests for CLI behavior and error handling
 - `pyproject.toml` — packaging with `kdp-tracker` console script entry point
 - `LICENSE` — MIT, Copyright (c) 2026 Asdale Dynamics, LLC
 - `README.md` — usage instructions with copy-paste commands, credits Asdale Dynamics, LLC
@@ -68,12 +69,14 @@ Also runnable as `python3 -m kdp_tracker <command>`.
 ## Verification results
 
 - `pip install -e .` — succeeds, `kdp-tracker` command available
-- `python3 -m pytest` — 22 passed, 0 failed (16 math + 6 storage)
-- End-to-end CLI smoke test — add-book, add-task, done-task, record (ad-spend/reviews/royalties), report, export-csv all run correctly; CSV output verified
+- `python3 -m pytest` — 26 passed, 0 failed (16 math + 7 storage + 3 CLI)
+- End-to-end CLI smoke test — add-book, add-task, done-task, record
+  (ad-spend/reviews/royalties), report, export-csv all run correctly; CSV output verified
+- Error handling verified — missing `--amount`, missing `--count`, and invalid
+  `--date` all produce clean error messages and exit code 1 instead of crashing
 
 ## Known gaps
 
-- No validation that dates passed with `--date` are real calendar dates (stored as given)
-- No delete or edit commands for books, tasks, or entries
+- No delete or edit commands for books, tasks, or entries (mistakes require editing the JSON file directly)
 - Single JSON file is not concurrent-safe across multiple processes
 - Royalty estimate is a simplified model (price * rate - delivery cost), not a replacement for KDP's actual royalty statements
